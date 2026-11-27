@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Stalls() {
   const settings = await getSettings();
   return (
-    <Page chapter="02">
+    <Page chapter="06">
       <h1>Register your stall here</h1>
       {settings && !settings.registration_open && <p className="notice">Stall registration is closed.</p>}
       <div className="cards">
@@ -26,7 +26,7 @@ export default async function Stalls() {
           </section>
         ))}
       </div>
-      <p><Link href="/stalls/status">Already applied? Check your status.</Link></p>
+      <p><Link href="/stalls/status" className="button button-ghost">Check your application status</Link></p>
     </Page>
   );
 }

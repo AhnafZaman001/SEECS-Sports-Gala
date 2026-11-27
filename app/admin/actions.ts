@@ -45,6 +45,9 @@ export async function saveSettings(form: FormData) {
       account_title: text(form, "account_title"),
       account_number: text(form, "account_number"),
       payment_note: text(form, "payment_note"),
+      sportron_teams_url: text(form, "sportron_teams_url"),
+      sportron_schedule_url: text(form, "sportron_schedule_url"),
+      sportron_results_url: text(form, "sportron_results_url"),
     })
     .eq("id", 1);
   if (error) redirect("/admin/settings?error=save");

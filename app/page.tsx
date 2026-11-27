@@ -1,35 +1,112 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import Gallery from "@/components/Gallery";
 import Page from "@/components/Page";
-import { SPORTRON_PLAY_URL, SPORTRON_URL } from "@/lib/links";
+import Splatter from "@/components/Splatter";
+import SportronCards from "@/components/SportronCards";
+import { getMedia, getPosts, getReps, getSponsors } from "@/lib/content";
+import { sized } from "@/lib/images";
+import { SPORTRON_PLAY_URL } from "@/lib/links";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+function Band({
+  number, title, tone, children,
+}: {
+  number: string; title: string; tone: "ink" | "smoke" | "chalk" | "blaze"; children: React.ReactNode;
+}) {
   return (
-    <Page chapter="01" wide>
-      <svg className="splatter splatter-right" viewBox="0 0 100 200" aria-hidden="true">
-        <path d="M48 62l9 14 15-6-4 16 18 5-17 9 8 15-18-4-3 19-10-15-14 9 3-17-17-4 16-9-9-14 17 3z" />
-        <circle cx="20" cy="30" r="5" /><circle cx="70" cy="40" r="3" /><circle cx="14" cy="140" r="7" />
-        <circle cx="52" cy="165" r="2.5" /><circle cx="33" cy="12" r="2" /><circle cx="30" cy="185" r="4" />
-      </svg>
+    <section className={`band band-${tone}`}>
+      <div className="band-inner">
+        <div className="band-head">
+          <h2>{title}</h2>
+          <span aria-hidden="true">{number}</span>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
 
-      <section className="hero">
-        <p className="tape">Stalls wanted</p>
-        <h1>SEECS Sports Gala. <span>Settle it.</span></h1>
-        <div className="actions">
-          <Link href="/stalls" className="button">Register your stall here</Link>
-          <Link href="/stalls/status" className="button button-ghost">Check stall status</Link>
+// Six chapters that start dark and end orange.
+export default async function Home() {
+  const [posts, media, reps, sponsors] = await Promise.all([getPosts(), getMedia("gala", 6), getReps(), getSponsors()]);
+
+  return (
+    <Page chapter="01" bare>
+      <section className="band band-ink band-hero">
+        <Splatter />
+        <div className="band-inner">
+          <p className="tape">Stalls wanted</p>
+          <h1>SEECS<br />Sports Gala<br /><span>Settle it.</span></h1>
+          <div className="actions">
+            <Link href="/stalls" className="button">Register your stall here</Link>
+            <Link href="/matches" className="button button-ghost">Matches &amp; results</Link>
+          </div>
         </div>
       </section>
 
-      <section className="panel">
-        <h2>Teams, fixtures and results</h2>
-        <p>The schedule, brackets and live scores for gala matches are on Sportron.</p>
-        <div className="actions">
-          <a href={SPORTRON_URL} target="_blank" rel="noopener noreferrer" className="button">Open Sportron</a>
+      <Band number="02" title="Follow the matches" tone="smoke">
+        <SportronCards />
+        <p>
           <a href={SPORTRON_PLAY_URL} target="_blank" rel="noopener noreferrer" className="button button-ghost">
             Get it on Google Play
           </a>
+        </p>
+      </Band>
+
+      <Band number="03" title="Pre-gala" tone="ink">
+        {posts?.length ? (
+          <div className="cards">
+            {posts.slice(0, 3).map((p) => (
+              <article className="panel" key={p.id}>
+                <h3>{p.title}</h3>
+                <p className="clamp">{p.body}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="lead">Warm-up events, photos and announcements before the gala begins.</p>
+        )}
+        <p><Link href="/pre-gala" className="button">See pre-gala</Link></p>
+      </Band>
+
+      <Band number="04" title="Media" tone="chalk">
+        {media?.length ? (
+          <Gallery items={media} />
+        ) : (
+          <p className="lead">Photos and videos from the gala will land here.</p>
+        )}
+        <p><Link href="/media" className="button">Open the gallery</Link></p>
+      </Band>
+
+      <Band number="05" title="Batch representatives" tone="smoke">
+        {reps?.length ? (
+          <ul className="faces">
+            {reps.slice(0, 8).map((r) => (
+              <li key={r.id}>
+                {r.photo_url ? <img className="photo" src={sized(r.photo_url, 240)} alt="" loading="lazy" /> : <i />}
+                <strong>{r.name}</strong>
+                <span className="muted">{r.batch}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="lead">Find the person speaking for your batch.</p>
+        )}
+        <p><Link href="/reps" className="button">Meet the reps</Link></p>
+      </Band>
+
+      <Band number="06" title="Take your place" tone="blaze">
+        <p className="lead">Run a stall at the gala, or back it as a sponsor.</p>
+        {Boolean(sponsors?.length) && (
+          <p className="lead">With thanks to {sponsors!.map((s) => s.name).join(", ")}.</p>
+        )}
+        <div className="actions">
+          <Link href="/stalls" className="button button-dark">Register your stall</Link>
+          <Link href="/sponsors" className="button button-outline-dark">Sponsors</Link>
         </div>
-      </section>
+      </Band>
     </Page>
   );
 }

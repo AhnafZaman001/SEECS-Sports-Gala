@@ -18,7 +18,7 @@ export default async function SettingsPage({
   const s = settings.data as Settings | null;
 
   return (
-    <Page chapter="05">
+    <Page chapter="07">
       <AdminNav email={email} />
       <h1>Settings</h1>
       {saved && <p className="notice" role="status">Saved.</p>}
@@ -47,6 +47,19 @@ export default async function SettingsPage({
           <label className="field">Payment note
             <textarea name="payment_note" maxLength={500} defaultValue={s.payment_note} />
           </label>
+          <h2>Sportron links</h2>
+          {(
+            [
+              ["sportron_teams_url", "Teams page", s.sportron_teams_url],
+              ["sportron_schedule_url", "Fixtures and schedule page", s.sportron_schedule_url],
+              ["sportron_results_url", "Results page", s.sportron_results_url],
+            ] as const
+          ).map(([name, label, value]) => (
+            <label className="field" key={name}>{label}
+              <input name={name} type="url" defaultValue={value} placeholder="https://sportron.app/..." />
+              <small>Leave empty to link to sportron.app.</small>
+            </label>
+          ))}
           <button className="button">Save settings</button>
         </form>
       ) : (

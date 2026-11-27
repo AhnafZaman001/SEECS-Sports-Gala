@@ -9,7 +9,7 @@ export default async function Login({
 }) {
   const { denied, error } = await searchParams;
   return (
-    <Page chapter="04">
+    <Page chapter="07">
       <h1>Organizers</h1>
       {error && <p className="notice" role="alert">Sign-in failed. Please try again.</p>}
       {denied ? (

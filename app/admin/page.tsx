@@ -30,7 +30,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <Page chapter="04" wide>
+    <Page chapter="07" wide>
       <AdminNav email={email} />
       <h1>Stall applications</h1>
       <nav className="actions" aria-label="Filter by status">

@@ -9,7 +9,7 @@ export default async function StallRegistration({ type }: { type: StallType }) {
   const payable = Boolean(settings?.account_number) && fee !== null;
 
   return (
-    <Page chapter="02">
+    <Page chapter="06">
       <h1>{type} stall</h1>
 
       <section className="panel panel-light">

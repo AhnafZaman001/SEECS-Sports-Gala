@@ -11,7 +11,7 @@ Tournament management (teams, fixtures, results) lives on [Sportron](https://spo
 
 ## Set up a fresh Supabase project
 
-1. Run `supabase/migrations/0001_stalls.sql` in the SQL editor (once).
+1. Run each file in `supabase/migrations/` in the SQL editor, in order (once each).
 2. Add the first organizer: `insert into public.admins (email) values ('name@example.com');`
    (lowercase). Later organizers are added from `/admin/settings`.
 3. Authentication > Sign In / Providers: enable **Google** with an OAuth client from Google Cloud.
@@ -21,13 +21,15 @@ Tournament management (teams, fixtures, results) lives on [Sportron](https://spo
 
 ## Deploy
 
-Import the repository into Vercel and set the two variables from `.env.example`.
+Import the repository into Vercel and set the variables from `.env.example`. `CLOUDINARY_URL` is a
+secret used for photo and video uploads. Pushes to `main` deploy to production.
 `vercel.json` runs server code in Mumbai, next to the database.
 
 ## For organizers
 
 - `/admin` — review applications and open payment proofs.
-- `/admin/settings` — fees, bank details, open/close registration, organizers.
+- `/admin/content/...` — batch reps, media, pre-gala posts and sponsors.
+- `/admin/settings` — fees, bank details, open/close registration, Sportron links, organizers.
   Registration forms stay closed until the fee and account number are filled in.
 
 ## Handover notes

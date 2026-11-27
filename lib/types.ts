@@ -9,6 +9,9 @@ export type Settings = {
   account_title: string;
   account_number: string;
   payment_note: string;
+  sportron_teams_url: string;
+  sportron_schedule_url: string;
+  sportron_results_url: string;
 };
 
 export type Application = {
