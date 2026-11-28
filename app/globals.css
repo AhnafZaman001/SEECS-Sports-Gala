@@ -183,16 +183,20 @@ details[open] summary { margin-bottom: .75rem; }
 .band-head span { order: -1; }
 
 /* Spotlight hero */
-.spotlight-hero { position: relative; overflow: hidden; isolation: isolate; min-height: min(88vh, 60rem); display: grid; align-items: end; padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 5vw, 3rem); background: var(--ink); }
-.spotlight-hero .splatter { position: absolute; top: 12%; width: clamp(7rem, 22vw, 18rem); right: -3rem; }
+/* The whole hero (tape to buttons) fits the first screen: it takes the height left under the
+   header + nav (--chrome), and the title scales with that height as well as the width. */
+:root { --chrome: 7.5rem; --hero-rest: 13rem; } /* --hero-rest: tape, text, buttons, padding */
+@media (max-width: 40rem) { :root { --chrome: 10.5rem; --hero-rest: 18.5rem; } }
+.spotlight-hero { position: relative; overflow: hidden; isolation: isolate; min-height: calc(100svh - var(--chrome)); display: grid; align-items: center; padding: clamp(1.25rem, 4svh, 3rem) clamp(1rem, 5vw, 3rem); background: var(--ink); }
+.spotlight-hero .splatter { position: absolute; top: 6%; width: clamp(6rem, min(22vw, 24svh), 18rem); right: -3rem; }
 .spotlight-beam { position: absolute; z-index: -1; pointer-events: none; height: 169%; width: 138%; top: -40%; left: -10%; fill: var(--chalk); opacity: 0; animation: spotlight 2s ease .4s forwards; }
 @keyframes spotlight {
   from { opacity: 0; transform: translate(-72%, -62%) scale(.5); }
   to { opacity: .16; transform: translate(-50%, -40%) scale(1); }
 }
 .spotlight-follow { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(28rem circle at var(--mx, 70%) var(--my, 30%), rgb(255 106 19 / .16), transparent 70%); transition: background .1s; }
-.hero-inner { width: 100%; }
-.hero-title { display: grid; font-size: clamp(4rem, 17vw, 13rem); line-height: .86; letter-spacing: -.01em; }
+.hero-inner { width: 100%; gap: clamp(.75rem, 2.5svh, 1.5rem); }
+.hero-title { display: grid; font-size: clamp(2.75rem, min(15vw, (100svh - var(--chrome) - var(--hero-rest)) / 3.25), 10rem); line-height: .86; letter-spacing: -.01em; }
 .hero-title span:nth-child(2) { padding-left: clamp(0rem, 8vw, 8rem); }
 .hero-title em { font-style: normal; color: var(--blaze); font-size: .42em; line-height: 1.1; padding-top: .25em; }
 .hero-title > * { opacity: 0; transform: translateY(40%); animation: rise .9s cubic-bezier(.2, .7, .1, 1) forwards; }
@@ -200,7 +204,8 @@ details[open] summary { margin-bottom: .75rem; }
 .hero-title > :nth-child(3) { animation-delay: .16s; }
 .hero-title > :nth-child(4) { animation-delay: .3s; }
 @keyframes rise { to { opacity: 1; transform: none; } }
-.hero-foot { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); border-top: 1px solid #3a3733; padding-top: 1.25rem; }
+.hero-foot { display: grid; gap: clamp(.75rem, 2svh, 1.25rem); grid-template-columns: minmax(0, 1fr); border-top: 1px solid #3a3733; padding-top: clamp(.75rem, 2svh, 1.25rem); }
+.hero-foot .lead { font-size: clamp(1.15rem, 2.4svh, 1.5rem); }
 @media (min-width: 52rem) { .hero-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
 
 /* Marquee */
