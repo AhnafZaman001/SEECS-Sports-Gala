@@ -19,7 +19,7 @@ export default async function StallStatus({ searchParams }: { searchParams: Prom
   }
 
   return (
-    <Page chapter="06">
+    <Page>
       <h1>Stall status</h1>
       <form className="form" method="get">
         <label className="field">Reference code

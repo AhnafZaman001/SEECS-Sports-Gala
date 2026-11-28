@@ -18,7 +18,7 @@ export default async function SettingsPage({
   const s = settings.data as Settings | null;
 
   return (
-    <Page chapter="07">
+    <Page>
       <AdminNav email={email} />
       <h1>Settings</h1>
       {saved && <p className="notice" role="status">Saved.</p>}

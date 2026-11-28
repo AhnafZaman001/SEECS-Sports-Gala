@@ -13,7 +13,7 @@ export default async function AdminContent({
 }) {
   const { saved, error } = await flash;
   return (
-    <Page chapter="07">
+    <Page>
       <AdminNav email={email} />
       <h1>{title}</h1>
       {saved && <p className="notice" role="status">Saved.</p>}
