@@ -15,13 +15,13 @@ export const dynamic = "force-dynamic";
 
 // One chapter of the home page: small label, huge slogan headline, then content.
 function Band({
-  label, title, source, last, blobs, children,
+  label, title, last, blobs, children,
 }: {
-  label: string; title: string; source?: boolean; last?: boolean; blobs?: "tr" | "bl" | "both";
+  label: string; title: string; last?: boolean; blobs?: "tr" | "bl" | "both";
   children: React.ReactNode;
 }) {
   return (
-    <section className={`band chapter${last ? " chapter-last" : ""}`} data-vt-source={source || undefined}>
+    <section className={`band chapter${last ? " chapter-last" : ""}`}>
       {blobs && <Blobs only={blobs === "both" ? undefined : blobs} />}
       <div className="band-inner">
         <div className="band-head">
@@ -113,7 +113,7 @@ export default async function Home() {
         <p><Link href="/pre-gala" className="button">See pre-gala</Link></p>
       </Band>
 
-      <Band label="Media" title="Caught in the action" source>
+      <Band label="Media" title="Caught in the action">
         {media?.length ? (
           <Gallery items={media} idPrefix="home" />
         ) : (
@@ -147,7 +147,7 @@ export default async function Home() {
             <p>Students and outside vendors welcome.</p>
             <Link href="/stalls" className="button button-dark">Register your stall</Link>
           </TiltCard>
-          <TiltCard className="take-card take-card-ghost" data-vt-source>
+          <TiltCard className="take-card take-card-ghost">
             <p className="kicker">Sponsors</p>
             <h3>Back the gala</h3>
             <p>

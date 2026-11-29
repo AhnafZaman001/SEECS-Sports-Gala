@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Anton, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import SiteNav from "@/components/SiteNav";
-import TransitionProvider from "@/components/transitions/TransitionProvider";
 import Footer from "@/components/Footer";
 import ScrollFX from "@/components/ScrollFX";
 import { getSportronLinks } from "@/lib/content";
@@ -24,10 +23,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${anton.variable} ${barlow.variable}`}>
       <body>
-        <TransitionProvider>
-          <SiteNav matches={matches} />
-          {children}
-        </TransitionProvider>
+        <SiteNav matches={matches} />
+        {children}
         <Footer matches={matches} />
         <ScrollFX />
       </body>

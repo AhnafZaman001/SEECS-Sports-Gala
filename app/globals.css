@@ -206,7 +206,7 @@ details[open] summary { margin-bottom: .75rem; }
 .articles-date { font-family: var(--head); text-transform: uppercase; color: var(--blaze); font-size: 1.2rem; }
 .articles h3 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); }
 
-/* Mastheads (also the landing spot of the "expand" page transition) */
+/* Mastheads */
 .masthead { position: relative; overflow: hidden; isolation: isolate; padding: clamp(3rem, 9vw, 7rem) clamp(1rem, 5vw, 3rem) clamp(2rem, 5vw, 3.5rem); }
 .masthead .splatter { position: absolute; top: 10%; width: clamp(7rem, 20vw, 16rem); right: -3rem; }
 .masthead-inner { position: relative; max-width: 68rem; margin: 0 auto; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid currentColor; padding-bottom: 1.75rem; }
@@ -371,64 +371,11 @@ details[open] summary { margin-bottom: .75rem; }
 .footer-col a:hover { color: var(--blaze); text-decoration: underline; }
 .footer-base { max-width: 68rem; margin: clamp(2.5rem, 6vw, 4rem) auto 0; padding-top: 1.25rem; border-top: 1px solid #4a4640; color: var(--muted); font-size: 1rem; }
 
-/* ---------------------------------------------------------------- */
-/* Page transitions (components/transitions, styles per page in lib/routes.ts) */
-/* ---------------------------------------------------------------- */
-
-/* ball, boxes and kinetic: GSAP overlays; the page fades underneath while they cover it */
-.tx { position: fixed; inset: 0; z-index: 100; visibility: hidden; pointer-events: none; }
-.tx-ball { inset: auto; left: 0; top: 0; width: 4.5rem; height: 4.5rem; will-change: transform; }
-.tx-ball-core { width: 100%; height: 100%; border-radius: 50%; background: var(--blaze); transform-origin: 50% 100%; }
-.tx-boxes { overflow: hidden; }
-.tx-box { position: absolute; inset: 0; will-change: transform; }
-.tx-box-blaze { background: var(--blaze); }
-.tx-box-ch4 { background: #4b2612; }
-.tx-box-ink { background: var(--ink); }
-.tx-kinetic { background: var(--ink); overflow: hidden; }
-.tx-kinetic-stage { position: absolute; left: 50%; top: 50%; width: 170vmax; display: grid; gap: .2em; transform: translate(-50%, -50%) rotate(-9deg); font-family: var(--head); font-size: clamp(3.5rem, 13vw, 9rem); line-height: .95; text-transform: uppercase; }
-.tx-kinetic-row { white-space: nowrap; color: var(--blaze); }
-.tx-kinetic-row.is-outline { color: transparent; -webkit-text-stroke: 2px var(--chalk); }
-html[data-tx="hold"] body > main, html[data-tx="hold"] body > .footer { opacity: 0; }
-.tx-ghost { position: fixed; left: 0; right: 0; z-index: 30; pointer-events: none; }
-/* Cloned elements would replay their entrance animations: jump each one to its end state. */
-.tx-ghost *, .tx-ghost *::before, .tx-ghost *::after { animation-delay: -60s !important; transition: none !important; }
-
-/* cover: one smooth slide, the old page leaves to the left and the new one arrives from the right */
-html[data-tx="cover-out"] main, html[data-tx="cover-out"] .footer { opacity: 0; transform: translateX(-8%); clip-path: inset(0 100% 0 0); transition: opacity .5s ease, transform .5s cubic-bezier(.33, 0, .2, 1), clip-path .5s cubic-bezier(.33, 0, .2, 1); }
-html[data-tx="cover-in"] main, html[data-tx="cover-in"] .footer { animation: cover-in .52s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes cover-in { from { opacity: .3; transform: translateX(8%); clip-path: inset(0 0 0 100%); } }
-
-/* fade: stall forms and status */
-html[data-tx="fade-out"] main, html[data-tx="fade-out"] .footer { opacity: 0; transform: translateY(-.75rem); transition: opacity .2s ease-in, transform .2s ease-in; }
-html[data-tx="fade-in"] main, html[data-tx="fade-in"] .footer { animation: page-in .45s cubic-bezier(.2, .7, .1, 1) both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(1.25rem); } }
-
-/* expand: the clicked card or link grows into the new page's header (View Transitions).
-   ~0.7s: long enough to see the card grow and settle, short enough not to drag. */
-::view-transition-group(site-chrome) { animation: none; }
-::view-transition-old(site-chrome) { display: none; }
-::view-transition-new(site-chrome) { animation: none; }
-html[data-vt="expand"][data-vt-new] [data-vt-target] { view-transition-name: vt-expand; }
-html[data-vt="expand"]::view-transition-group(vt-expand) {
-  animation-duration: .7s;
-  animation-timing-function: linear(0, 0.023, 0.078, 0.153, 0.238, 0.326, 0.413, 0.496, 0.573, 0.642, 0.704, 0.757, 0.804, 0.843, 0.876, 0.904, 0.926, 0.945, 0.959, 0.971, 0.98, 0.987, 0.992, 0.996, 0.999, 1.001, 1.002, 1.003, 1.003, 1.003, 1.003, 1.003, 1.003, 1.003, 1.002, 1.002, 1);
-}
-html[data-vt="expand"]::view-transition-old(vt-expand),
-html[data-vt="expand"]::view-transition-new(vt-expand) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
-html[data-vt="expand"]::view-transition-old(vt-expand) { animation: vt-fade .3s ease both; }
-html[data-vt="expand"]::view-transition-new(vt-expand) { animation: vt-fade .35s ease .08s both reverse; }
-html[data-vt="expand"]::view-transition-old(root) { animation: vt-sink .4s ease both; }
-html[data-vt="expand"]::view-transition-new(root) { animation: vt-rise .5s cubic-bezier(.2, .7, .1, 1) .2s both; }
-@keyframes vt-fade { to { opacity: 0; } }
-@keyframes vt-sink { to { opacity: 0; transform: scale(.94); filter: brightness(.5); } }
-@keyframes vt-rise { from { opacity: 0; transform: translateY(2.25rem); } }
-
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
   .spotlight-beam { animation: none; opacity: .16; transform: translate(-50%, -40%); }
   .hero-title > *, .splash { animation: none; opacity: 1; transform: none; }
   .chrome { transition: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 /* ================================================================== */
