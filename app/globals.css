@@ -403,24 +403,25 @@ html[data-tx="fade-out"] main, html[data-tx="fade-out"] .footer { opacity: 0; tr
 html[data-tx="fade-in"] main, html[data-tx="fade-in"] .footer { animation: page-in .45s cubic-bezier(.2, .7, .1, 1) both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(1.25rem); } }
 
-/* expand: the clicked card or link grows into the new page's header (View Transitions) */
+/* expand: the clicked card or link grows into the new page's header (View Transitions).
+   ~0.7s: long enough to see the card grow and settle, short enough not to drag. */
 ::view-transition-group(site-chrome) { animation: none; }
 ::view-transition-old(site-chrome) { display: none; }
 ::view-transition-new(site-chrome) { animation: none; }
 html[data-vt="expand"][data-vt-new] [data-vt-target] { view-transition-name: vt-expand; }
 html[data-vt="expand"]::view-transition-group(vt-expand) {
-  animation-duration: .5s;
-  animation-timing-function: linear(0, 0.051, 0.166, 0.309, 0.457, 0.594, 0.712, 0.809, 0.884, 0.94, 0.978, 1.004, 1.019, 1.026, 1.028, 1.027, 1.024, 1.02, 1.015, 1.012, 1.008, 1.006, 1.003, 1.002, 1.001, 1, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1);
+  animation-duration: .7s;
+  animation-timing-function: linear(0, 0.023, 0.078, 0.153, 0.238, 0.326, 0.413, 0.496, 0.573, 0.642, 0.704, 0.757, 0.804, 0.843, 0.876, 0.904, 0.926, 0.945, 0.959, 0.971, 0.98, 0.987, 0.992, 0.996, 0.999, 1.001, 1.002, 1.003, 1.003, 1.003, 1.003, 1.003, 1.003, 1.003, 1.002, 1.002, 1);
 }
 html[data-vt="expand"]::view-transition-old(vt-expand),
 html[data-vt="expand"]::view-transition-new(vt-expand) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
-html[data-vt="expand"]::view-transition-old(vt-expand) { animation: vt-fade .15s ease both; }
-html[data-vt="expand"]::view-transition-new(vt-expand) { animation: vt-fade .2s ease .05s both reverse; }
-html[data-vt="expand"]::view-transition-old(root) { animation: vt-sink .25s ease both; }
-html[data-vt="expand"]::view-transition-new(root) { animation: vt-rise .35s cubic-bezier(.2, .7, .1, 1) .12s both; }
+html[data-vt="expand"]::view-transition-old(vt-expand) { animation: vt-fade .3s ease both; }
+html[data-vt="expand"]::view-transition-new(vt-expand) { animation: vt-fade .35s ease .08s both reverse; }
+html[data-vt="expand"]::view-transition-old(root) { animation: vt-sink .4s ease both; }
+html[data-vt="expand"]::view-transition-new(root) { animation: vt-rise .5s cubic-bezier(.2, .7, .1, 1) .2s both; }
 @keyframes vt-fade { to { opacity: 0; } }
 @keyframes vt-sink { to { opacity: 0; transform: scale(.94); filter: brightness(.5); } }
-@keyframes vt-rise { from { opacity: 0; transform: translateY(1.5rem); } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(2.25rem); } }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
