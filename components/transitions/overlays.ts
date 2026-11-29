@@ -1,92 +1,67 @@
 import gsap from "gsap";
 
-// GSAP overlays for the "ball", "boxes" and "kinetic" page transitions.
+// GSAP overlays for the "morph" (Home, Stalls) and "kinetic" (Batch reps) page transitions.
 // Built once on first use, kept out of React so route changes never unmount them mid-animation.
 // Each has an "in" half (covers the page) and an "out" half (reveals the new page).
 
+const SVG = "http://www.w3.org/2000/svg";
+
+// Matching path shapes (same commands) so GSAP can tween the numbers in "d".
+const FROM_BELOW = {
+  flat: "M 0 100 V 100 Q 50 100 100 100 V 100 z",
+  curve: "M 0 100 V 50 Q 50 0 100 50 V 100 z",
+  full: "M 0 100 V 0 Q 50 0 100 0 V 100 z",
+};
+const TO_ABOVE = {
+  full: "M 0 0 V 100 Q 50 100 100 100 V 0 z",
+  curve: "M 0 0 V 50 Q 50 100 100 50 V 0 z",
+  flat: "M 0 0 V 0 Q 50 0 100 0 V 0 z",
+};
+
+let morph: { root: HTMLDivElement; back: SVGPathElement; front: SVGPathElement } | null = null;
+
+function morphEls() {
+  if (morph) return morph;
+  const root = document.createElement("div");
+  root.className = "tx tx-morph";
+  root.setAttribute("aria-hidden", "true");
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  const back = document.createElementNS(SVG, "path");
+  back.setAttribute("class", "tx-morph-back");
+  const front = document.createElementNS(SVG, "path");
+  front.setAttribute("class", "tx-morph-front");
+  svg.append(back, front);
+  root.append(svg);
+  document.body.append(root);
+  return (morph = { root, back, front });
+}
+
 const play = (tl: gsap.core.Timeline) => new Promise<void>((resolve) => { tl.eventCallback("onComplete", () => resolve()); });
 
-// Ball (to Home): an orange ball drops in, bounces twice on the bottom edge, then grows from
-// where it landed until it fills the screen (~0.9s). Out: it shrinks away there (~0.3s).
-let ball: { root: HTMLDivElement; core: HTMLDivElement } | null = null;
-
-function ballEls() {
-  if (ball) return ball;
-  const root = document.createElement("div");
-  root.className = "tx tx-ball";
-  root.setAttribute("aria-hidden", "true");
-  const core = document.createElement("div");
-  core.className = "tx-ball-core";
-  root.append(core);
-  document.body.append(root);
-  return (ball = { root, core });
-}
-
-export function ballIn() {
-  const { root, core } = ballEls();
-  gsap.set(root, { visibility: "visible", scale: 1 });
-  const size = core.offsetWidth || 72;
-  const floor = window.innerHeight - size;
-  const x = window.innerWidth / 2 - size / 2;
-  // Scale at which the ball's radius reaches the farthest screen corner from where it sits.
-  const cover = (2 * Math.hypot(window.innerWidth / 2 + size, window.innerHeight)) / size;
-  gsap.set(root, { x, y: -size });
-  gsap.set(core, { scaleX: 1, scaleY: 1 });
-  const squash = (tl: gsap.core.Timeline, amount: number) =>
-    tl.to(core, { scaleX: 1 + amount, scaleY: 1 - amount, duration: 0.05, ease: "power1.out" })
-      .to(core, { scaleX: 1, scaleY: 1, duration: 0.05, ease: "power1.in" });
-  const tl = gsap.timeline();
-  tl.to(root, { y: floor, duration: 0.24, ease: "power2.in" });
-  squash(tl, 0.3);
-  tl.to(root, { y: floor - window.innerHeight * 0.24, duration: 0.13, ease: "power2.out" })
-    .to(root, { y: floor, duration: 0.13, ease: "power2.in" });
-  squash(tl, 0.18);
-  tl.to(root, { y: floor - window.innerHeight * 0.07, duration: 0.06, ease: "power2.out" })
-    .to(root, { y: floor, duration: 0.06, ease: "power2.in" })
-    .to(root, { scale: cover, duration: 0.24, ease: "power2.in" });
-  return play(tl);
-}
-
-export function ballOut() {
-  const { root } = ballEls();
-  const tl = gsap.timeline();
-  tl.to(root, { scale: 0, duration: 0.3, ease: "power3.inOut" })
-    .set(root, { visibility: "hidden" });
-  return play(tl);
-}
-
-// Boxes (to Stalls): three full-screen boxes in the chapter colours (orange, rust, ink) slide in from the left one after
-// another (~0.6s); out, they carry on off the right side, top box first (~0.6s).
-let boxes: { root: HTMLDivElement; panels: HTMLDivElement[] } | null = null;
-
-function boxEls() {
-  if (boxes) return boxes;
-  const root = document.createElement("div");
-  root.className = "tx tx-boxes";
-  root.setAttribute("aria-hidden", "true");
-  const panels = ["blaze", "ch4", "ink"].map((tone) => {
-    const panel = document.createElement("div");
-    panel.className = `tx-box tx-box-${tone}`;
-    root.append(panel);
-    return panel;
-  });
-  document.body.append(root);
-  return (boxes = { root, panels });
-}
-
-export function boxesIn() {
-  const { root, panels } = boxEls();
+// Cover: an orange curve sweeps up with the ink curve right behind it (~0.55s).
+export function morphIn() {
+  const { root, back, front } = morphEls();
   gsap.set(root, { visibility: "visible" });
-  gsap.set(panels, { xPercent: -101 });
+  gsap.set([back, front], { attr: { d: FROM_BELOW.flat } });
   const tl = gsap.timeline();
-  tl.to(panels, { xPercent: 0, duration: 0.42, ease: "power3.inOut", stagger: 0.09 });
+  tl.to(back, { duration: 0.3, ease: "power3.in", attr: { d: FROM_BELOW.curve } })
+    .to(back, { duration: 0.18, ease: "power2.out", attr: { d: FROM_BELOW.full } })
+    .to(front, { duration: 0.3, ease: "power3.in", attr: { d: FROM_BELOW.curve } }, 0.07)
+    .to(front, { duration: 0.18, ease: "power2.out", attr: { d: FROM_BELOW.full } }, ">");
   return play(tl);
 }
 
-export function boxesOut() {
-  const { root, panels } = boxEls();
+// Reveal: both curves lift away upward (~0.55s).
+export function morphOut() {
+  const { root, back, front } = morphEls();
+  gsap.set([back, front], { attr: { d: TO_ABOVE.full } });
   const tl = gsap.timeline();
-  tl.to([...panels].reverse(), { xPercent: 101, duration: 0.42, ease: "power3.inOut", stagger: 0.09 })
+  tl.to(front, { duration: 0.22, ease: "power2.in", attr: { d: TO_ABOVE.curve } }, 0)
+    .to(front, { duration: 0.28, ease: "power3.out", attr: { d: TO_ABOVE.flat } })
+    .to(back, { duration: 0.22, ease: "power2.in", attr: { d: TO_ABOVE.curve } }, 0.07)
+    .to(back, { duration: 0.28, ease: "power3.out", attr: { d: TO_ABOVE.flat } })
     .set(root, { visibility: "hidden" });
   return play(tl);
 }

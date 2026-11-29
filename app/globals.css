@@ -375,15 +375,11 @@ details[open] summary { margin-bottom: .75rem; }
 /* Page transitions (components/transitions, styles per page in lib/routes.ts) */
 /* ---------------------------------------------------------------- */
 
-/* ball, boxes and kinetic: GSAP overlays; the page fades underneath while they cover it */
+/* morph and kinetic: GSAP overlays; a frozen copy of the old page stays under them until covered */
 .tx { position: fixed; inset: 0; z-index: 100; visibility: hidden; pointer-events: none; }
-.tx-ball { inset: auto; left: 0; top: 0; width: 4.5rem; height: 4.5rem; will-change: transform; }
-.tx-ball-core { width: 100%; height: 100%; border-radius: 50%; background: var(--blaze); transform-origin: 50% 100%; }
-.tx-boxes { overflow: hidden; }
-.tx-box { position: absolute; inset: 0; will-change: transform; }
-.tx-box-blaze { background: var(--blaze); }
-.tx-box-ch4 { background: #4b2612; }
-.tx-box-ink { background: var(--ink); }
+.tx-morph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tx-morph-back { fill: var(--blaze); }
+.tx-morph-front { fill: var(--ink); }
 .tx-kinetic { background: var(--ink); overflow: hidden; }
 .tx-kinetic-stage { position: absolute; left: 50%; top: 50%; width: 170vmax; display: grid; gap: .2em; transform: translate(-50%, -50%) rotate(-9deg); font-family: var(--head); font-size: clamp(3.5rem, 13vw, 9rem); line-height: .95; text-transform: uppercase; }
 .tx-kinetic-row { white-space: nowrap; color: var(--blaze); }

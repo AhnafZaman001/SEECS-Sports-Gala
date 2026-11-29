@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { animates, labelFor, transitionFor } from "@/lib/routes";
-import { ballIn, ballOut, boxesIn, boxesOut, kineticIn, kineticOut } from "./overlays";
+import { kineticIn, kineticOut, morphIn, morphOut } from "./overlays";
 
 // Page transitions, one style per destination (see lib/routes.ts). The next page starts loading
 // on click, in parallel with the "out" half, so an animation never adds waiting time.
@@ -71,17 +71,17 @@ export default function TransitionProvider({ children }: { children: React.React
       if (style === "expand" && !doc.startViewTransition) style = "fade";
       busy.current = true;
       try {
-        if (style === "ball" || style === "boxes" || style === "kinetic") {
+        if (style === "morph" || style === "kinetic") {
           // A frozen copy of the current page stays on screen while the overlay plays over it.
           // The real page swaps to the new one underneath (loading meanwhile), hidden until covered.
           const ghost = freezePage();
           root.dataset.tx = "hold";
           const loaded = go(path, href);
-          await (style === "ball" ? ballIn() : style === "boxes" ? boxesIn() : kineticIn(labelFor(path)));
+          await (style === "morph" ? morphIn() : kineticIn(labelFor(path)));
           await loaded;
           ghost.remove();
           delete root.dataset.tx;
-          await (style === "ball" ? ballOut() : style === "boxes" ? boxesOut() : kineticOut());
+          await (style === "morph" ? morphOut() : kineticOut());
         } else if (style === "expand") {
           const card = (source.closest("[data-vt-source]") as HTMLElement | null) ?? (source as HTMLElement);
           root.dataset.vt = "expand";
