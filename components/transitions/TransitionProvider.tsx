@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { animates, labelFor, transitionFor } from "@/lib/routes";
-import { kineticIn, kineticOut, morphIn, morphOut } from "./overlays";
+import { ballIn, ballOut, boxesIn, boxesOut, kineticIn, kineticOut } from "./overlays";
 
 // Page transitions, one style per destination (see lib/routes.ts). The next page starts loading
 // on click, in parallel with the "out" half, so an animation never adds waiting time.
@@ -18,6 +18,23 @@ const OUT_MS = { cover: 500, fade: 200 } as const;
 const IN_MS = { cover: 520, fade: 450 } as const;
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+// Static, non-interactive copy of the page body (main + footer), pinned where it is on screen.
+function freezePage() {
+  const main = document.querySelector("main");
+  const ghost = document.createElement("div");
+  ghost.className = "tx-ghost";
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.inert = true;
+  if (main) {
+    ghost.style.top = `${main.getBoundingClientRect().top}px`;
+    ghost.append(main.cloneNode(true));
+    const footer = document.querySelector("body > .footer");
+    if (footer) ghost.append(footer.cloneNode(true));
+  }
+  document.body.append(ghost);
+  return ghost;
+}
 
 export default function TransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -54,15 +71,17 @@ export default function TransitionProvider({ children }: { children: React.React
       if (style === "expand" && !doc.startViewTransition) style = "fade";
       busy.current = true;
       try {
-        if (style === "morph" || style === "kinetic") {
-          // The page fades under the overlay and stays hidden until it is fully covered,
-          // so the swap to the new page (loading meanwhile) never shows through.
+        if (style === "ball" || style === "boxes" || style === "kinetic") {
+          // A frozen copy of the current page stays on screen while the overlay plays over it.
+          // The real page swaps to the new one underneath (loading meanwhile), hidden until covered.
+          const ghost = freezePage();
           root.dataset.tx = "hold";
           const loaded = go(path, href);
-          await (style === "morph" ? morphIn() : kineticIn(labelFor(path)));
+          await (style === "ball" ? ballIn() : style === "boxes" ? boxesIn() : kineticIn(labelFor(path)));
           await loaded;
+          ghost.remove();
           delete root.dataset.tx;
-          await (style === "morph" ? morphOut() : kineticOut());
+          await (style === "ball" ? ballOut() : style === "boxes" ? boxesOut() : kineticOut());
         } else if (style === "expand") {
           const card = (source.closest("[data-vt-source]") as HTMLElement | null) ?? (source as HTMLElement);
           root.dataset.vt = "expand";
