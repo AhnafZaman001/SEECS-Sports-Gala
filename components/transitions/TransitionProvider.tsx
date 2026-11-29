@@ -2,15 +2,20 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { animates } from "@/lib/routes";
+import { animates, labelFor, transitionFor } from "@/lib/routes";
+import { kineticIn, kineticOut, morphIn, morphOut } from "./overlays";
 
-// One page transition for the whole public site: the page fades out and the next one fades in
-// while rising slightly. The next page starts loading on click, in parallel with the fade-out,
-// so the animation never adds waiting time. Timings live in globals.css ("Page transition").
-// Reduced motion, modified clicks and organizer pages navigate normally.
+// Page transitions, one style per destination (see lib/routes.ts). The next page starts loading
+// on click, in parallel with the "out" half, so an animation never adds waiting time.
+// Reduced motion and organizer pages navigate plainly.
 
-const OUT_MS = 200; // keep in step with the CSS fade-out
-const IN_MS = 450; // keep in step with the CSS fade-in
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (update: () => Promise<void>) => { finished: Promise<void> };
+};
+
+// Keep in step with the CSS for the cover and fade styles in globals.css.
+const OUT_MS = { cover: 500, fade: 200 } as const;
+const IN_MS = { cover: 520, fade: 450 } as const;
 
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
@@ -28,40 +33,84 @@ export default function TransitionProvider({ children }: { children: React.React
     }
   }, [pathname]);
 
-  const navigate = useCallback(
-    async (path: string, href: string) => {
-      const root = document.documentElement;
-      busy.current = true;
-      root.dataset.tx = "out";
+  // Starts the navigation now; the promise settles when the new page is on screen.
+  const go = useCallback(
+    (path: string, href: string) => {
       const loaded = new Promise<void>((resolve) => {
-        const timer = window.setTimeout(resolve, 8000); // never leave the page hidden
+        const timer = window.setTimeout(resolve, 8000); // never leave the page covered
         waiting.current = { path, resolve: () => { window.clearTimeout(timer); resolve(); } };
       });
-      router.push(href); // starts loading now, while the old page fades out
-      await Promise.all([loaded, wait(OUT_MS)]);
-      root.dataset.tx = "in";
-      await wait(IN_MS);
-      delete root.dataset.tx;
-      busy.current = false;
+      router.push(href);
+      return loaded;
     },
     [router],
   );
 
+  const navigate = useCallback(
+    async (path: string, href: string, source: Element) => {
+      const root = document.documentElement;
+      const doc = document as ViewTransitionDoc;
+      let style = transitionFor(path);
+      if (style === "expand" && !doc.startViewTransition) style = "fade";
+      busy.current = true;
+      try {
+        if (style === "morph" || style === "kinetic") {
+          // The page fades under the overlay and stays hidden until it is fully covered,
+          // so the swap to the new page (loading meanwhile) never shows through.
+          root.dataset.tx = "hold";
+          const loaded = go(path, href);
+          await (style === "morph" ? morphIn() : kineticIn(labelFor(path)));
+          await loaded;
+          delete root.dataset.tx;
+          await (style === "morph" ? morphOut() : kineticOut());
+        } else if (style === "expand") {
+          const card = (source.closest("[data-vt-source]") as HTMLElement | null) ?? (source as HTMLElement);
+          root.dataset.vt = "expand";
+          card.style.viewTransitionName = "vt-expand";
+          const t = doc.startViewTransition!(async () => {
+            // The old page is captured; hand the name over to the new page's header.
+            card.style.viewTransitionName = "";
+            root.dataset.vtNew = "";
+            await go(path, href);
+          });
+          await t.finished.catch(() => {});
+          delete root.dataset.vt;
+          delete root.dataset.vtNew;
+        } else {
+          root.dataset.tx = `${style}-out`;
+          await Promise.all([go(path, href), wait(OUT_MS[style])]);
+          root.dataset.tx = `${style}-in`;
+          await wait(IN_MS[style]);
+          delete root.dataset.tx;
+        }
+      } finally {
+        busy.current = false;
+      }
+    },
+    [go],
+  );
+
   useEffect(() => {
+    const linkFrom = (e: Event) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return null;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname) return null;
+      if (!animates(url.pathname) || !animates(location.pathname)) return null;
+      return { a, url };
+    };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
-      const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname) return;
-      if (!animates(url.pathname) || !animates(location.pathname)) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const hit = linkFrom(e);
+      if (!hit || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       e.preventDefault(); // next/link skips its own navigation when the event is already handled
       if (busy.current) return;
-      void navigate(url.pathname, url.pathname + url.search + url.hash);
+      void navigate(hit.url.pathname, hit.url.pathname + hit.url.search + hit.url.hash, hit.a);
     };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+    };
   }, [navigate]);
 
   return children;

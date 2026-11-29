@@ -372,16 +372,53 @@ details[open] summary { margin-bottom: .75rem; }
 .footer-base { max-width: 68rem; margin: clamp(2.5rem, 6vw, 4rem) auto 0; padding-top: 1.25rem; border-top: 1px solid #4a4640; color: var(--muted); font-size: 1rem; }
 
 /* ---------------------------------------------------------------- */
-/* Page transition (components/transitions): one style, every page    */
+/* Page transitions (components/transitions, styles per page in lib/routes.ts) */
 /* ---------------------------------------------------------------- */
 
-html[data-tx="out"] main, html[data-tx="out"] .footer { opacity: 0; transform: translateY(-.75rem); transition: opacity .2s ease-in, transform .2s ease-in; }
-html[data-tx="in"] main, html[data-tx="in"] .footer { animation: page-in .45s cubic-bezier(.2, .7, .1, 1) both; }
+/* morph and kinetic: GSAP overlays; the page fades underneath while they cover it */
+.tx { position: fixed; inset: 0; z-index: 100; visibility: hidden; pointer-events: none; }
+.tx-morph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tx-morph-back { fill: var(--blaze); }
+.tx-morph-front { fill: var(--ink); }
+.tx-kinetic { background: var(--ink); overflow: hidden; }
+.tx-kinetic-stage { position: absolute; left: 50%; top: 50%; width: 170vmax; display: grid; gap: .2em; transform: translate(-50%, -50%) rotate(-9deg); font-family: var(--head); font-size: clamp(3.5rem, 13vw, 9rem); line-height: .95; text-transform: uppercase; }
+.tx-kinetic-row { white-space: nowrap; color: var(--blaze); }
+.tx-kinetic-row.is-outline { color: transparent; -webkit-text-stroke: 2px var(--chalk); }
+html[data-tx="hold"] main, html[data-tx="hold"] .footer { opacity: 0; transition: opacity .25s ease-in; }
+
+/* cover: one smooth slide, the old page leaves to the left and the new one arrives from the right */
+html[data-tx="cover-out"] main, html[data-tx="cover-out"] .footer { opacity: 0; transform: translateX(-8%); clip-path: inset(0 100% 0 0); transition: opacity .5s ease, transform .5s cubic-bezier(.33, 0, .2, 1), clip-path .5s cubic-bezier(.33, 0, .2, 1); }
+html[data-tx="cover-in"] main, html[data-tx="cover-in"] .footer { animation: cover-in .52s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes cover-in { from { opacity: .3; transform: translateX(8%); clip-path: inset(0 0 0 100%); } }
+
+/* fade: stall forms and status */
+html[data-tx="fade-out"] main, html[data-tx="fade-out"] .footer { opacity: 0; transform: translateY(-.75rem); transition: opacity .2s ease-in, transform .2s ease-in; }
+html[data-tx="fade-in"] main, html[data-tx="fade-in"] .footer { animation: page-in .45s cubic-bezier(.2, .7, .1, 1) both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(1.25rem); } }
+
+/* expand: the clicked card or link grows into the new page's header (View Transitions) */
+::view-transition-group(site-chrome) { animation: none; }
+::view-transition-old(site-chrome) { display: none; }
+::view-transition-new(site-chrome) { animation: none; }
+html[data-vt="expand"][data-vt-new] [data-vt-target] { view-transition-name: vt-expand; }
+html[data-vt="expand"]::view-transition-group(vt-expand) {
+  animation-duration: .9s;
+  animation-timing-function: linear(0, 0.051, 0.166, 0.309, 0.457, 0.594, 0.712, 0.809, 0.884, 0.94, 0.978, 1.004, 1.019, 1.026, 1.028, 1.027, 1.024, 1.02, 1.015, 1.012, 1.008, 1.006, 1.003, 1.002, 1.001, 1, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1);
+}
+html[data-vt="expand"]::view-transition-old(vt-expand),
+html[data-vt="expand"]::view-transition-new(vt-expand) { height: 100%; width: 100%; object-fit: cover; object-position: top; }
+html[data-vt="expand"]::view-transition-old(vt-expand) { animation: vt-fade .25s ease both; }
+html[data-vt="expand"]::view-transition-new(vt-expand) { animation: vt-fade .35s ease .1s both reverse; }
+html[data-vt="expand"]::view-transition-old(root) { animation: vt-sink .45s ease both; }
+html[data-vt="expand"]::view-transition-new(root) { animation: vt-rise .6s cubic-bezier(.2, .7, .1, 1) .3s both; }
+@keyframes vt-fade { to { opacity: 0; } }
+@keyframes vt-sink { to { opacity: 0; transform: scale(.94); filter: brightness(.5); } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(3rem); } }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
   .spotlight-beam { animation: none; opacity: .16; transform: translate(-50%, -40%); }
   .hero-title > *, .splash { animation: none; opacity: 1; transform: none; }
   .chrome { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

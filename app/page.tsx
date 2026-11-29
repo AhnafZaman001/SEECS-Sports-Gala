@@ -13,12 +13,12 @@ import { SPORTRON_PLAY_URL, SPORTRON_URL } from "@/lib/links";
 export const dynamic = "force-dynamic";
 
 function Band({
-  title, tone, children,
+  title, tone, source, children,
 }: {
-  title: string; tone: "ink" | "smoke" | "chalk" | "blaze"; children: React.ReactNode;
+  title: string; tone: "ink" | "smoke" | "chalk" | "blaze"; source?: boolean; children: React.ReactNode;
 }) {
   return (
-    <section className={`band band-${tone}`}>
+    <section className={`band band-${tone}`} data-vt-source={source || undefined}>
       <div className="band-inner">
         <div className="band-head"><h2>{title}</h2></div>
         {children}
@@ -104,7 +104,7 @@ export default async function Home() {
         <p><Link href="/pre-gala" className="button">See pre-gala</Link></p>
       </Band>
 
-      <Band title="Media" tone="chalk">
+      <Band title="Media" tone="chalk" source>
         {media?.length ? (
           <Gallery items={media} idPrefix="home" />
         ) : (
@@ -138,7 +138,7 @@ export default async function Home() {
             <p>Students and outside vendors welcome.</p>
             <Link href="/stalls" className="button button-dark">Register your stall</Link>
           </TiltCard>
-          <TiltCard className="take-card take-card-ghost">
+          <TiltCard className="take-card take-card-ghost" data-vt-source>
             <p className="kicker">Sponsors</p>
             <h3>Back the gala</h3>
             <p>
