@@ -55,7 +55,7 @@ export function ballOut() {
   return play(tl);
 }
 
-// Boxes (to Stalls): three full-screen boxes (orange, chalk, ink) slide in from the left one after
+// Boxes (to Stalls): three full-screen boxes in the chapter colours (orange, rust, ink) slide in from the left one after
 // another (~0.6s); out, they carry on off the right side, top box first (~0.6s).
 let boxes: { root: HTMLDivElement; panels: HTMLDivElement[] } | null = null;
 
@@ -64,7 +64,7 @@ function boxEls() {
   const root = document.createElement("div");
   root.className = "tx tx-boxes";
   root.setAttribute("aria-hidden", "true");
-  const panels = ["blaze", "chalk", "ink"].map((tone) => {
+  const panels = ["blaze", "ch4", "ink"].map((tone) => {
     const panel = document.createElement("div");
     panel.className = `tx-box tx-box-${tone}`;
     root.append(panel);

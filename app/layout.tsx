@@ -4,6 +4,7 @@ import "./globals.css";
 import SiteNav from "@/components/SiteNav";
 import TransitionProvider from "@/components/transitions/TransitionProvider";
 import Footer from "@/components/Footer";
+import ScrollFX from "@/components/ScrollFX";
 import { getSportronLinks } from "@/lib/content";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </TransitionProvider>
         <Footer matches={matches} />
+        <ScrollFX />
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import Blobs from "@/components/Blobs";
 import Countdown from "@/components/Countdown";
 import Gallery from "@/components/Gallery";
 import Page from "@/components/Page";
@@ -12,29 +13,36 @@ import { SPORTRON_PLAY_URL, SPORTRON_URL } from "@/lib/links";
 
 export const dynamic = "force-dynamic";
 
+// One chapter of the home page: small label, huge slogan headline, then content.
 function Band({
-  title, tone, source, children,
+  label, title, source, last, blobs, children,
 }: {
-  title: string; tone: "ink" | "smoke" | "chalk" | "blaze"; source?: boolean; children: React.ReactNode;
+  label: string; title: string; source?: boolean; last?: boolean; blobs?: "tr" | "bl" | "both";
+  children: React.ReactNode;
 }) {
   return (
-    <section className={`band band-${tone}`} data-vt-source={source || undefined}>
+    <section className={`band chapter${last ? " chapter-last" : ""}`} data-vt-source={source || undefined}>
+      {blobs && <Blobs only={blobs === "both" ? undefined : blobs} />}
       <div className="band-inner">
-        <div className="band-head"><h2>{title}</h2></div>
+        <div className="band-head">
+          <p className="kicker">{label}</p>
+          <h2 className="headline reveal">{title}</h2>
+        </div>
         {children}
       </div>
     </section>
   );
 }
 
-// Chapters that start dark and end orange, each at least one screen tall.
+// Chapters on one smooth gradient from black to orange, each at least one screen tall.
 export default async function Home() {
   const [posts, media, reps, sponsors] = await Promise.all([getPosts(), getMedia("gala", 6), getReps(), getSponsors()]);
   const photo = media?.find((m) => m.kind === "image");
 
   return (
-    <Page bare>
+    <Page bare gradient>
       <section className="hero">
+        <Blobs only="bl" />
         <svg className="spotlight-beam" viewBox="0 0 3787 2842" fill="none" aria-hidden="true">
           <defs>
             <filter id="spotlight-blur" x="0.86" y="0.84" width="3785" height="2840" filterUnits="userSpaceOnUse">
@@ -65,18 +73,19 @@ export default async function Home() {
 
       <Countdown />
 
-      <section className="band band-ink">
+      <section className="band chapter">
+        <Blobs only="tr" />
         <div className="band-inner split">
           <div className="split-side">
             <p className="kicker">The season</p>
-            <h2>Road to the gala</h2>
+            <h2 className="headline reveal">Road to the gala</h2>
             <p className="muted">Dates are added as organizers announce them.</p>
           </div>
           <RoadMap />
         </div>
       </section>
 
-      <Band title="Follow the matches" tone="smoke">
+      <Band label="Follow the matches" title="Settle it on the pitch">
         <a className="bigline" href={SPORTRON_URL} target="_blank" rel="noopener noreferrer">
           Teams, fixtures and live results, all on <span>Sportron</span>
           <span className="bigline-arrow" aria-hidden="true">↗</span>
@@ -88,7 +97,7 @@ export default async function Home() {
         </p>
       </Band>
 
-      <Band title="Pre-gala" tone="ink">
+      <Band label="Pre-gala" title="Every moment leads here" blobs="tr">
         {posts?.length ? (
           <div className="articles">
             {posts.slice(0, 3).map((p) => (
@@ -104,7 +113,7 @@ export default async function Home() {
         <p><Link href="/pre-gala" className="button">See pre-gala</Link></p>
       </Band>
 
-      <Band title="Media" tone="chalk" source>
+      <Band label="Media" title="Caught in the action" source>
         {media?.length ? (
           <Gallery items={media} idPrefix="home" />
         ) : (
@@ -113,7 +122,7 @@ export default async function Home() {
         <p><Link href="/media" className="button">Open the gallery</Link></p>
       </Band>
 
-      <Band title="Batch representatives" tone="smoke">
+      <Band label="Batch representatives" title="Represent your squad" blobs="bl">
         {reps?.length ? (
           <ul className="faces">
             {reps.slice(0, 8).map((r) => (
@@ -130,7 +139,7 @@ export default async function Home() {
         <p><Link href="/reps" className="button">Meet the reps</Link></p>
       </Band>
 
-      <Band title="Take your place" tone="blaze">
+      <Band label="Take your place" title="Book your territory" last blobs="tr">
         <div className="take">
           <TiltCard className="take-card">
             <p className="kicker">Stalls</p>

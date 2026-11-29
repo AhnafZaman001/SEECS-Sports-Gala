@@ -382,7 +382,7 @@ details[open] summary { margin-bottom: .75rem; }
 .tx-boxes { overflow: hidden; }
 .tx-box { position: absolute; inset: 0; will-change: transform; }
 .tx-box-blaze { background: var(--blaze); }
-.tx-box-chalk { background: var(--chalk); }
+.tx-box-ch4 { background: #4b2612; }
 .tx-box-ink { background: var(--ink); }
 .tx-kinetic { background: var(--ink); overflow: hidden; }
 .tx-kinetic-stage { position: absolute; left: 50%; top: 50%; width: 170vmax; display: grid; gap: .2em; transform: translate(-50%, -50%) rotate(-9deg); font-family: var(--head); font-size: clamp(3.5rem, 13vw, 9rem); line-height: .95; text-transform: uppercase; }
@@ -428,4 +428,110 @@ html[data-vt="expand"]::view-transition-new(root) { animation: vt-rise .6s cubic
   .hero-title > *, .splash { animation: none; opacity: 1; transform: none; }
   .chrome { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ================================================================== */
+/* "Settle It" style (from the Superdesign draft), applied site-wide    */
+/* ================================================================== */
+
+:root {
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --chrome: 5.5rem;
+  --ch1: #111111; --ch2: #1a1512; --ch3: #2b1c14; --ch4: #4b2612; --ch5: #8c3d11; --ch6: #ff6a13;
+  --line: rgb(243 238 228 / .1);
+}
+
+/* Every page sits on a smooth dark gradient; the fixed header floats over it. */
+body { background: linear-gradient(180deg, var(--ch1) 0, var(--ch2) 45rem, var(--ch3) 100%); padding-top: var(--chrome); }
+
+/* Header: brand left, floating nav pill, transparent until you scroll */
+.chrome { position: fixed; top: 0; left: 0; right: 0; background: transparent; border-bottom: 1px solid transparent; pointer-events: none; transition: transform .45s var(--ease), background-color .3s, border-color .3s; }
+.chrome.is-solid { background: rgb(17 17 17 / .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-color: var(--line); }
+.navbar { justify-content: space-between; gap: 1.5rem; }
+.brand, .sitenav, .burger, .mobile-menu { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: .9rem; color: var(--chalk); text-decoration: none; flex: none; }
+.brand-bar { width: 8px; height: 2.75rem; background: var(--blaze); transition: transform .4s var(--ease); }
+.brand:hover .brand-bar { transform: scaleY(1.2); }
+.brand-name { font-family: var(--head); text-transform: uppercase; font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1; }
+.sitenav { margin: 0 auto; background: var(--smoke); padding: .65rem 1.6rem; border-radius: 4px; box-shadow: 0 10px 30px rgb(0 0 0 / .5); gap: clamp(.9rem, 1.5vw, 1.6rem); }
+.sitenav-item > a { line-height: 1.6; font-size: .95rem; opacity: .72; transition: color .4s var(--ease), opacity .4s var(--ease); }
+.sitenav-item > a:hover, .sitenav-item > a[aria-current="page"] { opacity: 1; }
+.sitenav-item > a:hover { color: var(--blaze); }
+.sitenav-item > a::after, .sitenav-mark { bottom: -.3rem; }
+.sitenav-item > .sitenav-sportron { color: var(--blaze); opacity: 1; }
+.has-drop::after { content: ""; position: absolute; left: -1rem; right: -1rem; top: 100%; height: 1.1rem; }
+.drop { top: calc(100% + 1rem); border-radius: 4px; overflow: hidden; }
+.mobile-menu { background: rgb(17 17 17 / .97); }
+.mobile-menu .mobile-sportron { color: var(--blaze); }
+@media (max-width: 64rem) {
+  .sitenav { display: none; }
+  .burger { display: block; }
+}
+@media (min-width: 64.01rem) { .mobile-menu { display: none; } }
+
+/* Torn tape: chalk strip with ragged edges */
+.tape { background: var(--chalk); color: var(--ink); font-size: 1.25rem; padding: .45rem 1.9rem; transform: rotate(-2deg); clip-path: polygon(7px 0%, 0 12.5%, 7px 25%, 0 37.5%, 7px 50%, 0 62.5%, 7px 75%, 0 87.5%, 7px 100%, calc(100% - 7px) 100%, 100% 87.5%, calc(100% - 7px) 75%, 100% 62.5%, calc(100% - 7px) 50%, 100% 37.5%, calc(100% - 7px) 25%, 100% 12.5%, calc(100% - 7px) 0%); }
+
+/* Big Anton headlines that rise in on scroll (components/ScrollFX.tsx) */
+.headline { font-size: clamp(3rem, 10vw, 8.5rem); line-height: .9; }
+.split-side .headline { font-size: clamp(2.6rem, 6.5vw, 5.5rem); }
+.band-head { display: grid; gap: .6rem; justify-content: start; border-bottom: 0; padding-bottom: 0; }
+.band-head .kicker, .split-side .kicker { color: var(--blaze); opacity: 1; }
+
+/* Home: one smooth gradient, black at the top to orange at the bottom */
+.bands-gradient { background: linear-gradient(180deg, var(--ch1) 0%, var(--ch1) 10%, var(--ch2) 28%, var(--ch3) 46%, var(--ch4) 64%, var(--ch5) 82%, var(--ch6) 100%); }
+.bands-gradient .hero { background: transparent; }
+.chapter { background: transparent; color: var(--chalk); border-bottom: 1px solid rgb(243 238 228 / .05); }
+.chapter-last { color: var(--ink); border-bottom: 0; }
+.chapter-last .band-head .kicker { color: var(--ink); }
+.chapter .bigline { color: var(--chalk); }
+.chapter .articles, .chapter .articles article { border-color: var(--line); }
+.countdown { background: transparent; color: var(--chalk); border-block: 1px solid var(--line); }
+.countdown-when { color: var(--blaze); }
+
+/* Paint blobs (components/Blobs.tsx) */
+.blob { position: absolute; z-index: -1; width: clamp(9rem, 22vw, 20rem); aspect-ratio: 1; background: no-repeat center / contain; pointer-events: none; }
+.blob-tr { top: -50px; right: -50px; rotate: 15deg; opacity: .6; filter: brightness(.7) contrast(1.2); background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20,20 Q40,0 60,20 T100,20 Q80,40 100,60 T60,100 Q40,80 20,100 T0,60 Q20,40 0,20 Z' fill='%23FF6A13'/%3E%3C/svg%3E"); }
+.blob-bl { bottom: -50px; left: -50px; rotate: -15deg; opacity: .08; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30,10 Q50,30 70,10 T90,50 Q70,70 90,90 T50,70 Q30,90 10,50 Q30,30 10,10 Z' fill='%23F3EEE4'/%3E%3C/svg%3E"); }
+.chapter-last .blob-tr { filter: brightness(.45); opacity: .35; }
+.hero .blob-bl { width: clamp(8rem, 16vw, 14rem); }
+
+/* Page headers on the other pages: no colour block, huge headline on the gradient */
+.masthead { background: transparent; color: var(--chalk); padding-top: clamp(3rem, 9vw, 7rem); }
+.masthead h1 { font-size: clamp(3.25rem, 11vw, 9rem); line-height: .9; max-width: 15ch; }
+.masthead-inner { border-bottom-color: var(--line); }
+.masthead .tape { justify-self: start; }
+
+/* Cards: dark, thin outline, small radius */
+.panel, .take-card, .logo-card { border-radius: 4px; }
+.panel { border: 1px solid var(--line); }
+.take-card { border: 1px solid var(--line); }
+.chapter-last .take-card-ghost { border: 2px solid var(--ink); }
+.faces li { background: rgb(42 40 37 / .75); border: 1px solid var(--line); padding: 1rem; border-radius: 4px; transition: transform .3s var(--ease), border-color .3s; }
+.faces li:hover { transform: translateY(-4px); border-color: rgb(255 106 19 / .5); }
+.faces strong { font-size: 1.5rem; }
+.faces li > .muted, .faces-batch { color: var(--blaze); font-weight: 600; }
+.chapter-last .faces li { color: var(--chalk); }
+.gallery img, .gallery video { border-radius: 2px; }
+
+/* Forms: dark panel, orange labels, see-through inputs */
+main > .form { background: var(--smoke); padding: clamp(1.5rem, 5vw, 3rem); border-radius: 4px; border: 1px solid var(--line); }
+.field { color: var(--blaze); font-weight: 700; font-size: .95rem; }
+.field small { color: var(--muted); }
+input, select, textarea { background: rgb(0 0 0 / .2); border: 1px solid rgb(243 238 228 / .2); border-radius: 2px; transition: border-color .3s var(--ease); }
+input:focus, select:focus, textarea:focus { border-color: var(--blaze); }
+select option { background: var(--smoke); }
+
+/* Buttons grow slightly on hover */
+.button { transition: transform .25s var(--ease), background-color .2s, color .2s; }
+.button:not(:disabled):hover { transform: scale(1.04); }
+
+/* Footer: big orange tagline, quiet base line */
+.footer { background: var(--ink); border-top: 1px solid var(--line); }
+.footer-motto { color: var(--blaze); font-size: clamp(3rem, 7vw, 5rem); }
+.footer-base { text-align: center; text-transform: uppercase; letter-spacing: .2em; font-size: .8rem; opacity: .55; border-top-color: var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .faces li, .button { transition: none; }
+  .faces li:hover, .button:not(:disabled):hover { transform: none; }
 }

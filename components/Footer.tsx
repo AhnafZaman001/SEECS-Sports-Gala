@@ -9,7 +9,6 @@ export default function Footer({ matches }: { matches: MatchLinks }) {
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <Link href="/" className="logo" aria-label="SEECS Sports Gala, home" />
           <p className="footer-motto">Settle it.</p>
           <p className="muted">SEECS Sports Gala</p>
         </div>
@@ -41,7 +40,7 @@ export default function Footer({ matches }: { matches: MatchLinks }) {
           </ul>
         </nav>
       </div>
-      <p className="footer-base">Fixtures and results powered by Sportron.</p>
+      <p className="footer-base">Powered by Sportron · SEECS Sports Gala</p>
     </footer>
   );
 }

@@ -4,20 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { SPORTRON_URL } from "@/lib/links";
 import { ROUTES, sectionFor } from "@/lib/routes";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34, mass: 0.8 } as const;
 
 type MatchLinks = { teams: string; schedule: string; results: string };
 
-// Logo + tabs on one line. Matches has a dropdown of Sportron links. On phones the tabs fold into
-// a hamburger menu. The bar slides away while scrolling down and comes back on scrolling up.
+// Fixed header: brand (orange bar + "Settle It") on the left, nav pill in the middle. Matches has a
+// dropdown of Sportron links. On phones the tabs fold into a hamburger menu. The header slides
+// away while scrolling down and comes back on scrolling up.
 export default function SiteNav({ matches }: { matches: MatchLinks }) {
   const path = usePathname();
   const active = sectionFor(path)?.href;
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropOpen, setDropOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const lastY = useRef(0);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
@@ -33,6 +36,7 @@ export default function SiteNav({ matches }: { matches: MatchLinks }) {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
+      setScrolled(y > 8);
       const delta = y - lastY.current;
       if (Math.abs(delta) > 6) {
         setHidden(delta > 0 && y > 120);
@@ -56,9 +60,12 @@ export default function SiteNav({ matches }: { matches: MatchLinks }) {
   }, [menuOpen, dropOpen]);
 
   return (
-    <div className={`chrome${hidden && !menuOpen ? " is-hidden" : ""}`}>
+    <div className={`chrome${hidden && !menuOpen ? " is-hidden" : ""}${scrolled || menuOpen ? " is-solid" : ""}`}>
       <div className="navbar">
-        <Link href="/" className="logo" aria-label="SEECS Sports Gala, home" />
+        <Link href="/" className="brand" aria-label="SEECS Sports Gala, home">
+          <span className="brand-bar" aria-hidden="true" />
+          <span className="brand-name" aria-hidden="true">Settle It</span>
+        </Link>
 
         <LayoutGroup id="sitenav">
           <nav className="sitenav" aria-label="Main">
@@ -98,6 +105,11 @@ export default function SiteNav({ matches }: { matches: MatchLinks }) {
                 )}
               </div>
             ))}
+            <div className="sitenav-item">
+              <a href={SPORTRON_URL} target="_blank" rel="noopener noreferrer" className="sitenav-sportron">
+                Sportron <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </nav>
         </LayoutGroup>
 
@@ -142,6 +154,11 @@ export default function SiteNav({ matches }: { matches: MatchLinks }) {
                   )}
                 </li>
               ))}
+              <li>
+                <a href={SPORTRON_URL} target="_blank" rel="noopener noreferrer" className="mobile-sportron">
+                  Sportron <span aria-hidden="true">↗</span>
+                </a>
+              </li>
             </ul>
           </motion.nav>
         )}
