@@ -12,7 +12,7 @@ export default async function MediaPage() {
   const media = await getMedia("gala");
   return (
     <Page bare>
-      <Masthead kicker="Gallery" title="Gala media" lede="Photos and videos from the gala. Tap a photo to open it." number="04" tone="chalk" />
+      <Masthead kicker="Gallery" title="Gala media" lede="Photos and videos from the gala. Tap a photo to open it." tone="chalk" />
       <section className="section">
         <Empty items={media} soon="Photos and videos from the gala will be published here." />
         {media && <Gallery items={media} idPrefix="media" />}

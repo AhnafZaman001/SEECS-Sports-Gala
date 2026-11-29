@@ -12,7 +12,7 @@ export default async function Stalls() {
   const settings = await getSettings();
   return (
     <Page bare>
-      <Masthead kicker="Stalls wanted" title="Register your stall here" number="06">
+      <Masthead kicker="Stalls wanted" title="Register your stall here">
         {settings && !settings.registration_open && <p className="notice">Stall registration is closed.</p>}
       </Masthead>
       <section className="section">

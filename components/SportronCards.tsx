@@ -1,6 +1,6 @@
 import { getSportronLinks } from "@/lib/content";
 
-// Editorial index rows (no boxes): number, title, note, arrow that slides on hover.
+// Editorial index rows (no boxes): title, note, arrow that slides on hover.
 export default async function SportronCards() {
   const links = await getSportronLinks();
   const rows = [
@@ -10,10 +10,9 @@ export default async function SportronCards() {
   ];
   return (
     <ol className="index">
-      {rows.map(([title, text, href], i) => (
+      {rows.map(([title, text, href]) => (
         <li key={title}>
           <a href={href} target="_blank" rel="noopener noreferrer">
-            <span className="index-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <span className="index-title">{title}</span>
             <span className="index-text">{text}</span>
             <span className="index-arrow" aria-hidden="true">→</span>

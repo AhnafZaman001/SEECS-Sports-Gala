@@ -14,7 +14,7 @@ export default async function Sponsors() {
   const sponsors = await getSponsors();
   return (
     <Page bare>
-      <Masthead kicker="Backers" title="Sponsors" lede="The people and businesses backing this year's gala." number="06" tone="blaze" />
+      <Masthead kicker="Backers" title="Sponsors" lede="The people and businesses backing this year's gala." tone="blaze" />
       <section className="section">
         <Empty items={sponsors} soon="Sponsors will be announced here once confirmed." />
         {Boolean(sponsors?.length) && (

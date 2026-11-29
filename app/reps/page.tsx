@@ -13,7 +13,7 @@ export default async function Reps() {
   const reps = await getReps();
   return (
     <Page bare>
-      <Masthead kicker="Your voice" title="Batch representatives" lede="Find the person speaking for your batch." number="05" />
+      <Masthead kicker="Your voice" title="Batch representatives" lede="Find the person speaking for your batch." />
       <section className="section">
         <Empty items={reps} soon="Representatives for each batch will be listed here." />
         {Boolean(reps?.length) && (

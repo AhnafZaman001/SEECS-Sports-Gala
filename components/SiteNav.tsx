@@ -3,45 +3,149 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { ROUTES, chapterFor, sectionFor } from "@/lib/routes";
+import { useEffect, useRef, useState } from "react";
+import { ROUTES, sectionFor } from "@/lib/routes";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34, mass: 0.8 } as const;
 
-// Header and nav live in the root layout, so they persist across pages and the
-// underline can spring (shared layoutId) from the old page's link to the new one.
-export default function SiteNav() {
+type MatchLinks = { teams: string; schedule: string; results: string };
+
+// Logo + tabs on one line. Matches has a dropdown of Sportron links. On phones the tabs fold into
+// a hamburger menu. The bar slides away while scrolling down and comes back on scrolling up.
+export default function SiteNav({ matches }: { matches: MatchLinks }) {
   const path = usePathname();
   const active = sectionFor(path)?.href;
-  const chapter = chapterFor(path);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dropOpen, setDropOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+
+  const sub = [
+    ["Teams", matches.teams],
+    ["Fixtures & schedule", matches.schedule],
+    ["Results", matches.results],
+  ] as const;
+
+  // Close menus on navigation.
+  useEffect(() => { setMenuOpen(false); setDropOpen(false); }, [path]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY.current;
+      if (Math.abs(delta) > 6) {
+        setHidden(delta > 0 && y > 120);
+        lastY.current = y;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen && !dropOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (menuOpen) menuBtn.current?.focus();
+      setMenuOpen(false);
+      setDropOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen, dropOpen]);
 
   return (
-    <div className="chrome">
-      <header className="header">
-        <Link href="/" className="brand">SEECS Sports Gala</Link>
-        <span className="chapter" aria-hidden="true">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={chapter}
-              initial={{ y: "100%", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: "-100%", opacity: 0 }}
-              transition={SPRING}
-            >
-              {chapter}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      </header>
-      <LayoutGroup id="sitenav">
-        <nav className="sitenav" aria-label="Main">
-          {ROUTES.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={href === active ? "page" : undefined}>
-              {label}
-              {href === active && <motion.span className="sitenav-mark" layoutId="sitenav-mark" transition={SPRING} />}
-            </Link>
-          ))}
-        </nav>
-      </LayoutGroup>
+    <div className={`chrome${hidden && !menuOpen ? " is-hidden" : ""}`}>
+      <div className="navbar">
+        <Link href="/" className="logo" aria-label="SEECS Sports Gala, home" />
+
+        <LayoutGroup id="sitenav">
+          <nav className="sitenav" aria-label="Main">
+            {ROUTES.map(({ href, label }) => (
+              <div
+                key={href}
+                className={`sitenav-item${href === "/matches" ? " has-drop" : ""}${href === "/matches" && dropOpen ? " is-open" : ""}`}
+                onMouseLeave={href === "/matches" ? () => setDropOpen(false) : undefined}
+              >
+                <Link href={href} aria-current={href === active ? "page" : undefined}>
+                  {label}
+                  {href === active && <motion.span className="sitenav-mark" layoutId="sitenav-mark" transition={SPRING} />}
+                </Link>
+                {href === "/matches" && (
+                  <>
+                    <button
+                      type="button"
+                      className="drop-toggle"
+                      aria-expanded={dropOpen}
+                      aria-controls="matches-drop"
+                      aria-label="Match links on Sportron"
+                      onClick={() => setDropOpen((o) => !o)}
+                    >
+                      <span aria-hidden="true">▾</span>
+                    </button>
+                    <ul className="drop" id="matches-drop">
+                      {sub.map(([label, url]) => (
+                        <li key={label}>
+                          <a href={url} target="_blank" rel="noopener noreferrer">
+                            {label} <span aria-hidden="true">↗</span>
+                            <span className="sr-only">(opens Sportron)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            ))}
+          </nav>
+        </LayoutGroup>
+
+        <button
+          ref={menuBtn}
+          type="button"
+          className={`burger${menuOpen ? " is-open" : ""}`}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span className="sr-only">{menuOpen ? "Close menu" : "Menu"}</span>
+          <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+        </button>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {menuOpen && (
+          <motion.nav
+            id="mobile-menu"
+            className="mobile-menu"
+            aria-label="Main"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.2, 0.7, 0.1, 1] }}
+          >
+            <ul>
+              {ROUTES.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} aria-current={href === active ? "page" : undefined}>{label}</Link>
+                  {href === "/matches" && (
+                    <ul className="mobile-sub">
+                      {sub.map(([label, url]) => (
+                        <li key={label}>
+                          <a href={url} target="_blank" rel="noopener noreferrer">
+                            {label} <span aria-hidden="true">↗</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

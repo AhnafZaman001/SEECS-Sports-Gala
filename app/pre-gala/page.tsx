@@ -18,7 +18,7 @@ export default async function PreGala() {
   const [posts, media] = await Promise.all([getPosts(), getMedia("pregala")]);
   return (
     <Page bare>
-      <Masthead kicker="Warm-up" title="Pre-gala" lede="Warm-up events, photos and announcements before the gala begins." number="03" />
+      <Masthead kicker="Warm-up" title="Pre-gala" lede="Warm-up events, photos and announcements before the gala begins." />
 
       <section className="section">
         <h2 className="section-title">Information</h2>

@@ -42,9 +42,8 @@ export default function RoadMap() {
   return (
     <ol className="roadmap" ref={ref}>
       <span className="roadmap-rail" aria-hidden="true"><span className="roadmap-fill" /></span>
-      {ROADMAP.map((m, i) => (
+      {ROADMAP.map((m) => (
         <li className="roadmap-item" key={m.title}>
-          <span className="roadmap-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <p className={`roadmap-date${m.date === "TBA" ? " is-tba" : ""}`}>{m.date === "TBA" ? "Date TBA" : m.date}</p>
           <h3>{m.title}</h3>
           <p className="muted">{m.text}</p>

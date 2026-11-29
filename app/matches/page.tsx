@@ -14,7 +14,7 @@ export default function Matches() {
         kicker="On Sportron"
         title="Teams, fixtures and results"
         lede="Gala matches are run on Sportron: teams, brackets, schedule and live scores."
-        number="02"
+       
         tone="smoke"
         splatter
       />
