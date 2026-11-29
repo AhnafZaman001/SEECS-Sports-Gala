@@ -371,8 +371,14 @@ details[open] summary { margin-bottom: .75rem; }
 .footer-col a:hover { color: var(--blaze); text-decoration: underline; }
 .footer-base { max-width: 68rem; margin: clamp(2.5rem, 6vw, 4rem) auto 0; padding-top: 1.25rem; border-top: 1px solid #4a4640; color: var(--muted); font-size: 1rem; }
 
+/* Page change: the new page swipes in from the right (app/template.tsx). */
+body { overflow-x: clip; }
+.page-swipe { flex: 1; display: flex; flex-direction: column; animation: page-swipe .35s cubic-bezier(.22, .61, .36, 1) backwards; } /* backwards only: a held transform would trap the fixed lightbox */
+@keyframes page-swipe { from { opacity: 0; transform: translateX(2.5rem); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
+  .page-swipe { animation: none; }
   .spotlight-beam { animation: none; opacity: .16; transform: translate(-50%, -40%); }
   .hero-title > *, .splash { animation: none; opacity: 1; transform: none; }
   .chrome { transition: none; }
