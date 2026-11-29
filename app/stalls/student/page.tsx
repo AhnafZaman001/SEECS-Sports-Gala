@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import StallRegistration from "@/components/StallRegistration";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Student stall registration" };
-export const dynamic = "force-dynamic";
-
+// Old link: the form now lives on /stalls with the type preselected.
 export default function StudentStall() {
-  return <StallRegistration type="student" />;
+  redirect("/stalls?type=student");
 }

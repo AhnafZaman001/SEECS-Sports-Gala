@@ -24,8 +24,8 @@ export default function Footer({ matches }: { matches: MatchLinks }) {
           <h2>Stalls</h2>
           <ul>
             <li><Link href="/stalls">Register a stall</Link></li>
-            <li><Link href="/stalls/student">Student stall</Link></li>
-            <li><Link href="/stalls/external">External stall</Link></li>
+            <li><Link href="/stalls?type=student">Student stall</Link></li>
+            <li><Link href="/stalls?type=external">External stall</Link></li>
             <li><Link href="/stalls/status">Check application status</Link></li>
           </ul>
         </nav>

@@ -536,3 +536,27 @@ select option { background: var(--smoke); }
   .faces li, .button { transition: none; }
   .faces li:hover, .button:not(:disabled):hover { transform: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Stall form (components/StallForm.tsx): numbered steps                */
+/* ------------------------------------------------------------------ */
+
+.section > .form { background: var(--smoke); padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: 4px; border: 1px solid var(--line); max-width: 52rem; gap: 2rem; }
+.step { border: 0; display: grid; gap: 1.1rem; min-width: 0; }
+.step legend { font-family: var(--head); text-transform: uppercase; font-size: clamp(1.5rem, 3.5vw, 2rem); line-height: 1; margin-bottom: .9rem; padding: 0; }
+.step + .step { border-top: 1px solid var(--line); padding-top: 1.75rem; }
+.field-row { display: grid; gap: 1.1rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+
+.choices { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.choice { position: relative; display: grid; gap: .35rem; padding: 1.25rem 1.25rem 1.25rem 3.25rem; border: 2px solid rgb(243 238 228 / .18); border-radius: 4px; background: rgb(0 0 0 / .18); cursor: pointer; transition: border-color .3s var(--ease), background-color .3s var(--ease), transform .3s var(--ease); }
+.choice:hover { border-color: rgb(255 106 19 / .6); }
+.choice:has(input:checked) { border-color: var(--blaze); background: rgb(255 106 19 / .1); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--blaze); outline-offset: 2px; }
+.choice input { position: absolute; left: 1.25rem; top: 1.45rem; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--blaze); }
+.choice.is-off { opacity: .45; cursor: not-allowed; }
+.choice-title { font-family: var(--head); text-transform: uppercase; font-size: 1.5rem; line-height: 1; }
+.choice-fee { font-family: var(--head); font-size: 1.9rem; color: var(--blaze); line-height: 1; }
+.choice-hint { color: var(--muted); font-size: 1.05rem; line-height: 1.35; }
+
+.pay { background: rgb(0 0 0 / .2); border: 1px solid var(--line); border-radius: 4px; padding: 1rem 1.25rem; }
+.pay-fee { font-family: var(--head); font-size: 1.6rem; color: var(--blaze); line-height: 1.1; }

@@ -27,6 +27,7 @@ export type Application = {
   cms_id: string | null;
   batch: string | null;
   cnic: string | null;
+  team_size: number;
   proof_path: string;
   status: Status;
   admin_note: string;
@@ -34,4 +35,9 @@ export type Application = {
   reviewed_by: string | null;
 };
 
-export const CATEGORIES = ["Food", "Drinks", "Merchandise", "Games", "Other"] as const;
+// Keep in step with the category check in supabase/migrations/0003_stall_form.sql.
+export const CATEGORIES = [
+  "Food", "Drinks", "Merchandise", "Games", "Clothing", "Art & crafts", "Tech & gadgets", "Services", "Other",
+] as const;
+
+export const TEAM_SIZES = [1, 2, 3, 4, 5, 6] as const;

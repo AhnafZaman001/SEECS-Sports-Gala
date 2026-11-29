@@ -54,6 +54,7 @@ export default async function Applications({ searchParams }: { searchParams: Pro
               {a.cms_id && (<><dt>CMS ID</dt><dd>{a.cms_id}</dd></>)}
               {a.batch && (<><dt>Batch</dt><dd>{a.batch}</dd></>)}
               {a.cnic && (<><dt>CNIC</dt><dd>{a.cnic}</dd></>)}
+              <dt>Team</dt><dd>{a.team_size ?? 1} {a.team_size === 1 ? "person" : "people"}</dd>
               <dt>Selling</dt><dd>{a.category}: {a.description}</dd>
               <dt>Code</dt><dd>{a.reference_code}</dd>
               <dt>Sent</dt>
